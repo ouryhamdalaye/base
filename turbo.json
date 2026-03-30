@@ -1,0 +1,36 @@
+{
+    "$schema": "https://turbo.build/schema.json",
+    "ui": "tui",
+    "globalEnv": ["APP_ENV", "DATABASE_URL", "DATABASE_SCHEMA", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "BETTER_AUTH_IP_HEADERS", "FRONT_URL", "BACK_URL", "NODE_ENV", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "JEST_WORKER_ID", "BETTER_AUTH_COOKIE_DOMAIN"],
+    "tasks": {
+        "build": {
+            "dependsOn": ["^build", "i18n:build"]
+        },
+        "i18n:build": {},
+        "i18n:generate": {},
+    
+        "dev": {
+          "persistent": true,
+          "cache": false
+        },
+    
+        "lint": {},
+        "lint:fix": {},
+        "typecheck": {
+          "dependsOn": ["^build"]
+        },
+    
+        "test": {
+          "dependsOn": ["^build"]
+        },
+    
+        "swagger:watch": {
+          "cache": false,
+          "persistent": true
+        },
+    
+        "clean": {
+          "cache": false
+        }
+      }
+  }

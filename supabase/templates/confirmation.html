@@ -1,0 +1,13 @@
+{{ if eq .Data.language "fr" }}
+  <h2>Merci !</h2>
+  <p>Nous sommes ravis de vous compter parmi les utilisateurs de Base App. Veuillez confirmer votre inscription en suivant le lien ci-dessous :</p>
+  <p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" style="color: #53b982; font-weight: bold">Confirmez votre adresse e-mail</a></p>
+  <p>Si vous n'avez pas effectué cette inscription, vous pouvez ignorer cet e-mail.</p>
+
+{{ else }}
+  <h2>Thank you!</h2>
+  <p>We're excited to have you on the Base App! Please confirm your registration by following the link below:</p>
+  <p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" style="color: #53b982; font-weight: bold">Confirm your email</a></p>
+  <p>If you did not sign up, you can safely ignore this email.</p>
+
+{{ end }}

@@ -1,0 +1,23 @@
+{
+  "extends": "@base/typescript-config/nestjs.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "downlevelIteration": true,
+    "baseUrl": "./",
+    "outDir": "./dist",
+
+    "paths": { "*": ["./src/*"] },
+
+    "isolatedModules": true,
+
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "useDefineForClassFields": false,
+    "useUnknownInCatchVariables": false,
+
+    // Sentry recommendations
+    "sourceMap": true,
+    "inlineSources": true,
+    "sourceRoot": "/"
+  }
+}

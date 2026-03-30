@@ -1,0 +1,11 @@
+{
+  "yaml.schemas": {
+    "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml"
+  },
+  "jest.outputConfig": {
+    "autoRevealOutput": true
+  },
+  "jest.rootPath": "apps/back",
+  "jest.jestCommandLine": "pnpm exec jest",
+  "jest.runMode": "on-demand"
+}

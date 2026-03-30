@@ -1,0 +1,31 @@
+{
+  "name": "@base/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base": { "import": "./base.mjs", "types": "./base.d.ts" },
+    "./base-for-next": "./base-for-next.mjs",
+    "./nest": "./nest.mjs",
+    "./next-js": "./next.mjs",
+    "./plugin": { "import": "./plugin.mjs", "types": "./plugin.d.ts" },
+    "./prettier-base": "./prettier-base.mjs"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@next/eslint-plugin-next": "15.5.2",
+    "@typescript-eslint/eslint-plugin": "^8.20.0",
+    "@typescript-eslint/parser": "^8.20.0",
+    "@typescript-eslint/utils": "^8.20.0",
+    "eslint": "^9",
+    "eslint-config-next": "^15.5.2",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-config-turbo": "^2.3.0",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-jest": "^28.11.0",
+    "eslint-plugin-prettier": "^5.2.2",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-turbo": "^2.5.6",
+    "eslint-plugin-unused-imports": "^4.1.4"
+  }
+}

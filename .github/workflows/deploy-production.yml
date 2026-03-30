@@ -1,0 +1,21 @@
+name: Deploy Production
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy production stack
+    uses: ./.github/workflows/_reusable-deploy.yml
+    with:
+      environment: production
+      app_version: ${{ github.ref_name }}
+      database_url_secret_name: DATABASE_URL
+      database_schema: base
+    secrets: inherit

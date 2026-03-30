@@ -1,0 +1,35 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["api:generate", "i18n:generate"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+
+    "dev": {
+      "with": ["@base/utils#dev", "api:watch", "i18n:watch"]
+    },
+
+    "typecheck": {
+      "dependsOn": ["api:generate", "i18n:generate"]
+    },
+
+    "api:generate": {
+      "dependsOn": ["back#build"],
+      "outputs": ["src/lib/api/schema.d.ts"]
+    },
+    "api:watch": {
+      "with": ["back#swagger:watch"],
+      "cache": false,
+      "persistent": true
+    },
+
+    "i18n:generate": {
+      "outputs": ["src/i18n/@types/resources.d.ts"]
+    },
+    "i18n:watch": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

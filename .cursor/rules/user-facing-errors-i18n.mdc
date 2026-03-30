@@ -1,0 +1,24 @@
+---
+description: Use i18n keys for all user-facing error messages (backend and frontend)
+alwaysApply: true
+---
+
+# User-facing errors: always use translation keys
+
+**Rule:** Any error message shown to the end user must be translated. Do not hardcode error text in the language of the codebase.
+
+## Backend (APIs, auth, services)
+
+- When throwing errors that the client will display (e.g. Better Auth `APIError`, API responses), send an **i18n key** as the message, not the final English (or other) string.
+- Example: `throw new APIError('INTERNAL_SERVER_ERROR', { message: 'emailVerificationDeliveryFailed' });`
+- Document which keys you use so the frontend can add them to the correct namespace (e.g. `auth.json`).
+
+## Frontend
+
+- Add the corresponding keys and translations to the locale files (e.g. `i18n/locales/{fr,en,ar}/auth.json`) for every key the backend or client logic can send.
+- When displaying API or validation errors, pass the received message through the translation function (e.g. `tAuth(err.message)`) so that keys are translated and unknown messages are still shown as-is when the key is missing.
+
+## Future implementations
+
+- New user-visible errors (validation, auth, API): define a key, add it to locales, and use the key in the backend or when setting error state on the frontend.
+- Prefer a single namespace per feature (e.g. `auth` for auth errors) and consistent key names (e.g. `emailVerificationDeliveryFailed`, `emailResetDeliveryFailed`).

@@ -1,0 +1,24 @@
+{
+  "name": "@base/auth-policy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": "./index.js"
+  },
+  "scripts": {
+    "build": "node -e \"process.exit(0)\"",
+    "dev": "node -e \"process.exit(0)\"",
+    "lint": "eslint .",
+    "typecheck": "node -e \"process.exit(0)\"",
+    "test": "echo no tests yet"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "eslint": "^9"
+  }
+}

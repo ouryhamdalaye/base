@@ -1,0 +1,5 @@
+{
+  "apps/front/**/*.{ts,tsx}": "pnpm --filter front exec eslint --fix",
+  "apps/back/**/*.ts": "pnpm --filter back exec eslint --fix",
+  "packages/utils/**/*.ts": "pnpm --filter @base/utils exec eslint --fix"
+}

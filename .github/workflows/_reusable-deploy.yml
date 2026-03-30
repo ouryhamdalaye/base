@@ -1,0 +1,342 @@
+name: Reusable Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Target environment (preview|develop|staging|production)
+        required: true
+        type: string
+      app_version:
+        description: Application version string
+        required: true
+        type: string
+      database_url_secret_name:
+        description: Secret name that stores DATABASE_URL
+        required: false
+        default: DATABASE_URL
+        type: string
+      database_schema:
+        description: Target database schema name (must use base_ prefix except prod base)
+        required: true
+        type: string
+      skip_migrations:
+        description: Skip migration job
+        required: false
+        default: false
+        type: boolean
+      front_domain:
+        description: Frontend alias domain
+        required: false
+        default: ""
+        type: string
+      back_domain:
+        description: Backend alias domain
+        required: false
+        default: ""
+        type: string
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Back lint
+        run: pnpm --filter back lint
+
+      - name: Back typecheck
+        run: pnpm --filter back typecheck
+
+      - name: Back tests
+        run: pnpm --filter back exec jest --passWithNoTests
+
+      - name: Front lint
+        run: pnpm --filter front lint
+
+      - name: Front tests
+        run: pnpm --filter front test
+
+  migrate:
+    name: Migrate
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    needs: [test]
+    if: ${{ !inputs.skip_migrations }}
+    steps:
+      - name: Migrate job started
+        env:
+          DB_SECRET_NAME: ${{ inputs.database_url_secret_name }}
+          DB_URL_SET: ${{ secrets[inputs.database_url_secret_name] != '' }}
+        run: |
+          echo "Environment: ${{ inputs.environment }}"
+          echo "Schema: ${{ inputs.database_schema }}"
+          echo "Secret name: ${{ inputs.database_url_secret_name }}"
+          echo "DATABASE_URL is set: $DB_URL_SET"
+          if [ "$DB_URL_SET" != "true" ]; then
+            echo "::error::Secret ${{ inputs.database_url_secret_name }} is empty. Add it in Settings → Environments → ${{ inputs.environment }} → Environment secrets."
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate DB URL secret
+        env:
+          DATABASE_URL: ${{ secrets[inputs.database_url_secret_name] }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Missing DB URL secret: ${{ inputs.database_url_secret_name }}"
+            exit 1
+          fi
+
+      - name: Reset schema (preview only)
+        if: ${{ inputs.environment == 'preview' }}
+        working-directory: apps/back
+        env:
+          DATABASE_URL: ${{ secrets[inputs.database_url_secret_name] }}
+          DATABASE_SCHEMA: ${{ inputs.database_schema }}
+        run: node scripts/reset-preview-schema.mjs
+
+      - name: Run migrations
+        uses: ./.github/actions/run-migrations
+        with:
+          environment: ${{ inputs.environment }}
+          schema: ${{ inputs.database_schema }}
+          database-url: ${{ secrets[inputs.database_url_secret_name] }}
+
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    needs: [test, migrate]
+    if: ${{ needs.test.result == 'success' && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped') }}
+    outputs:
+      target: ${{ steps.meta.outputs.target }}
+      front_api_url: ${{ steps.meta.outputs.front_api_url }}
+    steps:
+      - name: Resolve deployment metadata
+        id: meta
+        run: |
+          if [ "${{ inputs.environment }}" = "preview" ]; then
+            echo "target=preview" >> "$GITHUB_OUTPUT"
+          else
+            echo "target=production" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ -n "${{ inputs.back_domain }}" ]; then
+            echo "front_api_url=https://${{ inputs.back_domain }}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ vars.BACK_DOMAIN }}" ]; then
+            echo "front_api_url=https://${{ vars.BACK_DOMAIN }}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ vars.BACK_URL }}" ]; then
+            echo "front_api_url=${{ vars.BACK_URL }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "Missing API URL: set inputs.back_domain or environment variable BACK_URL"
+            exit 1
+          fi
+
+  deploy-back:
+    name: Deploy Back
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    needs: [prepare]
+    outputs:
+      back_url: ${{ steps.final-url.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_BACK_PROJECT_ID }}
+      FRONT_URL: ${{ vars.FRONT_URL }}
+      BACK_URL: ${{ vars.BACK_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate required back variables
+        run: |
+          for name in VERCEL_ORG_ID VERCEL_PROJECT_ID FRONT_URL BACK_URL; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required environment variable: $name"
+              exit 1
+            fi
+          done
+
+      - name: Pull Vercel project settings (back)
+        run: pnpm dlx vercel pull --yes --environment=${{ needs.prepare.outputs.target }} --token=$VERCEL_TOKEN
+
+      - name: Deploy back
+        id: deploy
+        env:
+          APP_ENV: ${{ inputs.environment }}
+          APP_VERSION: ${{ inputs.app_version }}
+          FRONT_URL: ${{ env.FRONT_URL }}
+          BACK_URL: ${{ env.BACK_URL }}
+        run: |
+          if [ "${{ needs.prepare.outputs.target }}" = "production" ]; then
+            DEPLOY_URL=$(pnpm dlx vercel deploy --prod --token=$VERCEL_TOKEN)
+          else
+            DEPLOY_URL=$(pnpm dlx vercel deploy --token=$VERCEL_TOKEN)
+          fi
+          echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Alias back domain
+        if: ${{ inputs.back_domain != '' || vars.BACK_DOMAIN != '' }}
+        run: |
+          DOMAIN="${{ inputs.back_domain }}"
+          if [ -z "$DOMAIN" ]; then
+            DOMAIN="${{ vars.BACK_DOMAIN }}"
+          fi
+          pnpm dlx vercel alias set "${{ steps.deploy.outputs.deploy_url }}" "$DOMAIN" --token=$VERCEL_TOKEN
+
+      - name: Final back URL
+        id: final-url
+        run: |
+          DOMAIN="${{ inputs.back_domain }}"
+          if [ -z "$DOMAIN" ]; then
+            DOMAIN="${{ vars.BACK_DOMAIN }}"
+          fi
+
+          if [ -n "$DOMAIN" ]; then
+            echo "url=https://$DOMAIN" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=https://${{ steps.deploy.outputs.deploy_url }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy-front:
+    name: Deploy Front
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    needs: [prepare]
+    outputs:
+      front_url: ${{ steps.final-url.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_FRONT_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter front...
+
+      - name: Validate required front variables
+        run: |
+          for name in VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required environment variable: $name"
+              exit 1
+            fi
+          done
+
+      - name: Pull Vercel project settings (front)
+        run: pnpm dlx vercel pull --yes --environment=${{ needs.prepare.outputs.target }} --token=$VERCEL_TOKEN
+
+      - name: Build front project
+        env:
+          NEXT_PUBLIC_API_URL: ${{ needs.prepare.outputs.front_api_url }}
+          NEXT_PUBLIC_APP_ENV: ${{ inputs.environment }}
+          NEXT_PUBLIC_APP_VERSION: ${{ inputs.app_version }}
+        run: |
+          if [ "${{ needs.prepare.outputs.target }}" = "production" ]; then
+            pnpm dlx vercel build --prod --token=$VERCEL_TOKEN
+          else
+            pnpm dlx vercel build --token=$VERCEL_TOKEN
+          fi
+
+      - name: Deploy front prebuilt
+        id: deploy
+        run: |
+          if [ "${{ needs.prepare.outputs.target }}" = "production" ]; then
+            DEPLOY_URL=$(pnpm dlx vercel deploy --prod --token=$VERCEL_TOKEN)
+          else
+            DEPLOY_URL=$(pnpm dlx vercel deploy --token=$VERCEL_TOKEN)
+          fi
+          echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Alias front domain
+        if: ${{ inputs.front_domain != '' || vars.FRONT_DOMAIN != '' }}
+        run: |
+          DOMAIN="${{ inputs.front_domain }}"
+          if [ -z "$DOMAIN" ]; then
+            DOMAIN="${{ vars.FRONT_DOMAIN }}"
+          fi
+          pnpm dlx vercel alias set "${{ steps.deploy.outputs.deploy_url }}" "$DOMAIN" --token=$VERCEL_TOKEN
+
+      - name: Final front URL
+        id: final-url
+        run: |
+          DOMAIN="${{ inputs.front_domain }}"
+          if [ -z "$DOMAIN" ]; then
+            DOMAIN="${{ vars.FRONT_DOMAIN }}"
+          fi
+
+          if [ -n "$DOMAIN" ]; then
+            echo "url=https://$DOMAIN" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=https://${{ steps.deploy.outputs.deploy_url }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  completed:
+    name: Completed
+    runs-on: ubuntu-latest
+    needs: [deploy-back, deploy-front]
+    steps:
+      - name: Deployment summary
+        run: |
+          echo "Environment: ${{ inputs.environment }}"
+          echo "Version: ${{ inputs.app_version }}"
+          echo "Back URL: ${{ needs.deploy-back.outputs.back_url }}"
+          echo "Front URL: ${{ needs.deploy-front.outputs.front_url }}"

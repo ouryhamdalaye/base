@@ -1,0 +1,16 @@
+{
+  "http": {
+    "badRequest": "Invalid request. Please check the data you sent.",
+    "unauthorized": "Session expired or invalid. Please sign in again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "Resource not found.",
+    "timeout": "Request timed out. Please try again.",
+    "conflict": "Conflict: the resource may have been modified.",
+    "unprocessable": "Invalid data. Please correct the form.",
+    "tooManyRequests": "Too many requests. Please wait before trying again.",
+    "serverError": "Server error. Please try again later.",
+    "badGateway": "Service temporarily unavailable. Try again in a moment.",
+    "unavailable": "Service under maintenance. Please try again later.",
+    "unknown": "An unexpected error occurred."
+  }
+}

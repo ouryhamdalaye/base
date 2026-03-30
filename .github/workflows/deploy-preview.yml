@@ -1,0 +1,27 @@
+name: Deploy Preview
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - "apps/front/**"
+      - "apps/back/**"
+      - "packages/**"
+      - ".github/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  deploy:
+    name: Deploy preview stack
+    if: ${{ !contains(join(github.event.pull_request.labels.*.name, ','), 'No Preview') }}
+    uses: ./.github/workflows/_reusable-deploy.yml
+    with:
+      environment: preview
+      app_version: 0.0.0-pr.${{ github.event.pull_request.number }}+${{ github.sha }}
+      database_schema: base_prv
+      database_url_secret_name: DATABASE_URL
+      skip_migrations: false
+    secrets: inherit

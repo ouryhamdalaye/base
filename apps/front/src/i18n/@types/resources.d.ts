@@ -1,0 +1,280 @@
+interface Resources {
+  "admin": {
+    "administration": {
+      "name": "Administration",
+      "permissionsDashboard": {
+        "alertNoPublicId": "Alerte : {{count}} utilisateur(s) n'ont pas de userId public. Les commutateurs sont désactivés jusqu'à ce que user_id soit rempli.",
+        "alertNoRole": "Alerte : {{count}} utilisateur(s) n'ont pas de rôle assigné.",
+        "allowed": "autorisé",
+        "assigned": "assigné",
+        "denied": "refusé",
+        "module": {
+          "admin": "Administrateurs",
+          "files": "Fichiers",
+          "payments": "Paiements",
+          "registrations": "Inscriptions",
+          "reports": "Rapports",
+          "users": "Utilisateurs"
+        },
+        "off": "désactivé",
+        "permissions": {
+          "admin_create": "Créer un administrateur",
+          "admin_delete": "Supprimer un administrateur",
+          "admin_read": "Lister les administrateurs",
+          "admin_update": "Modifier un administrateur",
+          "files_create": "Créer un fichier",
+          "files_delete": "Supprimer un fichier",
+          "files_read": "Lister les fichiers",
+          "files_update": "Modifier un fichier",
+          "payments_create": "Créer un paiement",
+          "payments_delete": "Supprimer un paiement",
+          "payments_read": "Lister les paiements",
+          "payments_update": "Modifier un paiement",
+          "registrations_create": "Créer une inscription",
+          "registrations_delete": "Supprimer une inscription",
+          "registrations_read": "Lister les inscriptions",
+          "registrations_update": "Modifier une inscription",
+          "reports_create": "Créer un rapport",
+          "reports_delete": "Supprimer un rapport",
+          "reports_read": "Lister les rapports",
+          "reports_update": "Modifier un rapport",
+          "users_create": "Créer un utilisateur",
+          "users_delete": "Supprimer un utilisateur",
+          "users_read": "Lister les utilisateurs",
+          "users_update": "Modifier un utilisateur"
+        },
+        "roles": {
+          "accountant": "Comptable",
+          "admin": "Administrateur",
+          "editor": "Éditeur",
+          "staff": "Staff",
+          "staff_assistant": "Assistant Staff",
+          "student": "Étudiant",
+          "super_admin": "Super Admin",
+          "viewer": "Lecteur"
+        },
+        "runBackendCommand": "Exécuter la commande backend <code>pnpm --filter back rbac:repair-viewer-role</code>.",
+        "search": {
+          "allRoles": "Tous les rôles",
+          "filterByRole": "Filtrer par rôle",
+          "searchPermissionPlaceholder": "Code permission…",
+          "searchUserPlaceholder": "Nom, prénom, email…"
+        },
+        "sectionPermissions": "Permissions",
+        "sectionRoles": "Rôles",
+        "subtitle": "Activer les rôles pour les utilisateurs, les colonnes de permissions sont calculées en prévisualisation.",
+        "title": "Tableau de bord des permissions",
+        "togglesDisabled": "Les commutateurs sont désactivés jusqu'à ce que user_id soit rempli.",
+        "user": "Utilisateur",
+        "userDetail": {
+          "addRole": "Ajouter un rôle",
+          "addRoleButton": "Ajouter le rôle",
+          "allRolesAssigned": "Tous les rôles disponibles sont déjà assignés.",
+          "assignedRoles": "Rôles assignés",
+          "confirmRemoveMessage": "Retirer le rôle « {{role}} » de cet utilisateur ?",
+          "confirmRemoveTitle": "Retirer le rôle ?",
+          "email": "Email",
+          "name": "Nom",
+          "noRoles": "Aucun rôle assigné.",
+          "removeRole": "Retirer le rôle {{role}}",
+          "removeRoleButton": "Retirer le rôle",
+          "roleAdded": "Rôle ajouté.",
+          "roleRemoved": "Rôle retiré.",
+          "selectRole": "Choisir un rôle",
+          "title": "Rôles de l'utilisateur",
+          "userNotFound": "Utilisateur introuvable."
+        }
+      },
+      "secondaryNav": "Navigation du back office Administration",
+      "settings": {
+        "permissions": {
+          "action": "Action",
+          "cancel": "Annuler",
+          "code": "Code",
+          "codeFormat": "Le code doit suivre la convention module.action (module en minuscules, action : create, read, update, delete).",
+          "codeHelp": "Les codes de permissions doivent suivre la convention module.action.\n\nLe module doit être en minuscules.\nL'action doit être l'une des valeurs : create, read, update, delete.\n\nExemple :\nuser.create\ncourse.update\npayment.read",
+          "codeRequired": "Code requis.",
+          "comingSoon": "Gestion des permissions (bientôt)",
+          "confirmDelete": "Supprimer la permission « {{label}} » ({{code}}) ? Cette action est irréversible.",
+          "create": "Créer une permission",
+          "created": "Permission créée.",
+          "delete": "Supprimer la permission",
+          "deleteAction": "Supprimer",
+          "deleted": "Permission supprimée.",
+          "edit": "Modifier la permission",
+          "empty": "Aucune permission. Créez une permission pour commencer.",
+          "errorCreate": "Impossible de créer la permission.",
+          "errorDelete": "Impossible de supprimer la permission.",
+          "errorLoad": "Impossible de charger la liste des permissions.",
+          "errorUpdate": "Impossible de modifier la permission.",
+          "isSystem": "Permission système",
+          "label": "Libellé",
+          "labelRequired": "Libellé requis.",
+          "module": "Module",
+          "save": "Enregistrer",
+          "systemNoDelete": "Les permissions système ne peuvent pas être supprimées.",
+          "systemNoEdit": "Les permissions système ne peuvent pas être modifiées.",
+          "title": "Permissions",
+          "updated": "Permission mise à jour."
+        },
+        "roles": {
+          "cancel": "Annuler",
+          "code": "Code",
+          "codeFormat": "Le code doit commencer par une lettre et ne contenir que des minuscules, chiffres et underscore.",
+          "codeRequired": "Code requis.",
+          "confirmDelete": "Supprimer le rôle « {{label}} » ({{code}}) ? Cette action est irréversible.",
+          "create": "Créer un rôle",
+          "created": "Rôle créé.",
+          "delete": "Supprimer le rôle",
+          "deleteAction": "Supprimer",
+          "deleted": "Rôle supprimé.",
+          "edit": "Modifier le rôle",
+          "empty": "Aucun rôle. Créez un rôle pour commencer.",
+          "errorCreate": "Impossible de créer le rôle.",
+          "errorDelete": "Impossible de supprimer le rôle.",
+          "errorLoad": "Impossible de charger la liste des rôles.",
+          "errorUpdate": "Impossible de modifier le rôle.",
+          "isSystem": "Rôle système",
+          "label": "Libellé",
+          "labelRequired": "Libellé requis.",
+          "managePermissions": "Gérer les permissions",
+          "permissionsModal": {
+            "assign": "Assigner",
+            "assignSuccess": "Permission assignée.",
+            "assigned": "Permissions assignées",
+            "close": "Fermer",
+            "errorAssign": "Impossible d'assigner la permission.",
+            "errorLoad": "Impossible de charger les permissions du rôle.",
+            "errorRemove": "Impossible de retirer la permission.",
+            "onlySuperAdmin": "Seul le super_admin peut assigner ou retirer des permissions.",
+            "remove": "Retirer",
+            "removeSuccess": "Permission retirée.",
+            "scopeAll": "Tout",
+            "scopeFilter": "Filtrer par scope",
+            "scopeFilterNone": "Aucun filtre",
+            "scopeOwn": "Ses propres …",
+            "scopeSite": "Site",
+            "scopeTeam": "Équipe",
+            "selectPermission": "Choisir une permission",
+            "selectScope": "Choisir un scope",
+            "title": "Permissions du rôle"
+          },
+          "save": "Enregistrer",
+          "systemNoDelete": "Les rôles système ne peuvent pas être supprimés.",
+          "systemNoEdit": "Les rôles système ne peuvent pas être modifiés.",
+          "title": "Rôles",
+          "updated": "Rôle mis à jour."
+        },
+        "title": "Paramètres"
+      },
+      "users": {
+        "backToList": "Retour à la liste des utilisateurs",
+        "empty": "Aucun utilisateur.",
+        "subtitle": "Liste des utilisateurs. Ouvrir un utilisateur pour gérer ses rôles.",
+        "title": "Utilisateurs"
+      }
+    },
+    "dashboard": {
+      "backToHome": "Retour à l'accueil",
+      "comingSoon": "Contenu à venir.",
+      "name": "Tableau de bord",
+      "secondaryNav": "Navigation du back office"
+    }
+  },
+  "auth": {
+    "backToLogin": "Retour à la connexion",
+    "checkYourEmail": "Consultez votre messagerie",
+    "checkYourEmailDescription": "Si un compte existe pour {{email}}, nous avons envoyé un lien pour réinitialiser votre mot de passe.",
+    "checkYourEmailDescriptionPrefix": "Si un compte existe pour ",
+    "checkYourEmailDescriptionSuffix": ", nous avons envoyé un lien pour réinitialiser votre mot de passe.",
+    "confirmPassword": "Confirmer le mot de passe",
+    "createAccount": "Créer le compte",
+    "creatingAccount": "Création de compte…",
+    "email": "Email",
+    "emailNotVerifiedBanner": "Votre adresse e-mail n'est pas encore vérifiée. Consultez votre boîte de réception pour le lien de vérification.",
+    "emailResetDeliveryFailed": "Impossible d'envoyer l'e-mail de réinitialisation. Veuillez réessayer plus tard.",
+    "emailVerificationDeliveryFailed": "Impossible d'envoyer l'e-mail de vérification. Veuillez réessayer plus tard.",
+    "forgotPassword": "Mot de passe oublié",
+    "forgotPasswordDescription": "Saisissez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+    "invalidResetLink": "Lien invalide ou expiré",
+    "invalidResetLinkDescription": "Ce lien de réinitialisation est invalide ou a expiré. Veuillez en demander un nouveau.",
+    "loggingIn": "Connexion…",
+    "login": "Se connecter",
+    "loginError": "Erreur lors de la connexion",
+    "loginSuccess": "Connexion réussie",
+    "logout": "Se déconnecter",
+    "nav": {
+      "administration": "Administration",
+      "dashboard": "Tableau de bord"
+    },
+    "newPassword": "Nouveau mot de passe",
+    "noRole": "Aucun rôle assigné",
+    "password": "Mot de passe",
+    "passwordPolicy": {
+      "lowercase": "Au moins une lettre minuscule",
+      "max_length": "Au plus 128 caractères",
+      "min_length": "Au moins 8 caractères",
+      "number": "Au moins un chiffre",
+      "special": "Au moins un caractère spécial (ex. !@#$%^&…)",
+      "uppercase": "Au moins une lettre majuscule"
+    },
+    "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+    "profile": "Mon profil",
+    "requestFailed": "Échec de la demande",
+    "requestNewLink": "Demander un nouveau lien",
+    "resendVerificationCooldown": "Renvoyer disponible dans",
+    "resendVerificationEmail": "Renvoyer l'e-mail de vérification",
+    "resetFailed": "Échec de la réinitialisation",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "resetting": "Réinitialisation…",
+    "sendResetLink": "Envoyer le lien",
+    "sending": "Envoi…",
+    "sendingVerificationEmail": "Envoi…",
+    "setNewPassword": "Définir un nouveau mot de passe",
+    "signup": "S'inscrire",
+    "signupError": "Erreur lors de l'inscription",
+    "signupSuccess": "Inscription réussie",
+    "verificationEmailSent": "E-mail de vérification renvoyé.",
+    "youAreRole": "Vous êtes {{role}}"
+  },
+  "common": {
+    "home": "Accueil",
+    "language": "Langue",
+    "site": "Site",
+    "welcome": "Bienvenue"
+  },
+  "error": {
+    "http": {
+      "badGateway": "Service temporairement indisponible. Réessayez dans un instant.",
+      "badRequest": "Requête invalide. Veuillez vérifier les données envoyées.",
+      "conflict": "Conflit : la ressource a peut-être été modifiée.",
+      "forbidden": "Vous n'avez pas les droits nécessaires pour cette action.",
+      "notFound": "Ressource introuvable.",
+      "serverError": "Erreur serveur. Veuillez réessayer plus tard.",
+      "timeout": "Délai dépassé. Veuillez réessayer.",
+      "tooManyRequests": "Trop de requêtes. Veuillez patienter avant de réessayer.",
+      "unauthorized": "Session expirée ou invalide. Veuillez vous reconnecter.",
+      "unavailable": "Service en maintenance. Réessayez plus tard.",
+      "unknown": "Une erreur inattendue est survenue.",
+      "unprocessable": "Données invalides. Veuillez corriger le formulaire."
+    }
+  },
+  "metadata": {
+    "description": "Template Base",
+    "title": "Base"
+  },
+  "ui": {
+    "ui": {
+      "accessDenied": "Vous n'êtes pas autorisé à accéder à ce contenu.",
+      "loading": "Chargement…"
+    }
+  },
+  "user": {
+    "identity": {
+      "firstname": "Prénom",
+      "name": "Nom"
+    }
+  }
+}
+
+export default Resources;

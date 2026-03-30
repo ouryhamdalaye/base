@@ -1,0 +1,21 @@
+name: Deploy Staging
+
+on:
+  push:
+    tags:
+      - "v*.*.*-rc*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy staging stack
+    uses: ./.github/workflows/_reusable-deploy.yml
+    with:
+      environment: staging
+      app_version: ${{ github.ref_name }}
+      database_url_secret_name: DATABASE_URL
+      database_schema: base_stg
+    secrets: inherit

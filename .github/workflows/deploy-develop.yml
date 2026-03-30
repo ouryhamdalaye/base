@@ -1,0 +1,25 @@
+name: Deploy Develop
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "apps/front/**"
+      - "apps/back/**"
+      - "packages/**"
+      - ".github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy develop stack
+    uses: ./.github/workflows/_reusable-deploy.yml
+    with:
+      environment: develop
+      app_version: 0.0.0-develop+${{ github.sha }}
+      database_url_secret_name: DATABASE_URL
+      database_schema: base_dev
+    secrets: inherit

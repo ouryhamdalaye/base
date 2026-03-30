@@ -1,0 +1,47 @@
+name: Run Migrations
+description: Run TypeORM migrations against target Supabase DB + schema
+
+inputs:
+  environment:
+    description: Target environment name (develop|staging|production)
+    required: true
+  schema:
+    description: Target Postgres schema (e.g base)
+    required: true
+  database-url:
+    description: Postgres connection string to target DB
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+        cache: "pnpm"
+
+    - name: Install dependencies (back only)
+      shell: bash
+      run: pnpm install --frozen-lockfile --filter=back
+
+    - name: Write apps/back/.env.ci for migrations
+      shell: bash
+      run: |
+        cat > apps/back/.env.ci <<EOF
+        APP_ENV=${{ inputs.environment }}
+        APP_VERSION=back@ci
+        DATABASE_URL=${{ inputs.database-url }}
+        DATABASE_SCHEMA=${{ inputs.schema }}
+        EOF
+
+    - name: Run migrations
+      shell: bash
+      working-directory: apps/back
+      env:
+        NODE_OPTIONS: --dns-result-order=ipv4first
+      run: |
+        DOTENV_CONFIG_PATH=.env.ci pnpm migration:run

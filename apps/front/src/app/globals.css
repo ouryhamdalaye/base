@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+:root {
+  /* Theme palette */
+  --primary: #013c40;
+  --secondary: #53b982;
+  --text: #212121;
+  --accent: #e1a948;
+  --background: #f8f9f8;
+  --button-hover-gradient-1: #66c995;
+  --button-hover-gradient-2: #012a2d;
+  --pricing: #0e6251;
+
+  /* Aliases for compatibility */
+  --foreground: var(--text);
+}
+
+@theme inline {
+  /* Colors – use with Tailwind e.g. bg-primary, text-accent */
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-text: var(--text);
+  --color-accent: var(--accent);
+  --color-background: var(--background);
+  --color-button-hover-1: var(--button-hover-gradient-1);
+  --color-button-hover-2: var(--button-hover-gradient-2);
+  --color-pricing: var(--pricing);
+  --color-foreground: var(--foreground);
+
+  /* Fonts */
+  --font-heading: 'Absans', var(--font-geist-sans), sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Headings and titles use Absans */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family: 'Absans', var(--font-geist-sans), sans-serif;
+}
+
+/* Button hover gradient utility */
+.btn-hover-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--button-hover-gradient-1),
+    var(--button-hover-gradient-2)
+  );
+}

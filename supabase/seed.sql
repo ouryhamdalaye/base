@@ -1,0 +1,2 @@
+-- Seed data for local development (optional).
+-- Add INSERTs here if needed; runs after migrations on db:reset.

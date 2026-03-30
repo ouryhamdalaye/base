@@ -1,0 +1,48 @@
+{
+  "name": "front",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3019",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "eslint . && tsc --noEmit",
+    "test": "echo \"no tests yet\"",
+    "i18n:generate": "i18next-resources-for-ts interface -i src/i18n/locales/fr -o src/i18n/@types/resources.d.ts",
+    "i18n:build": "pnpm i18n:generate",
+    "i18n:watch": "i18next-resources-for-ts interface -i src/i18n/locales/fr -o src/i18n/@types/resources.d.ts -w",
+    "i18n:scan": "i18next-parser --config i18next-parser.config.ts"
+  },
+  "dependencies": {
+    "@base/auth-policy": "workspace:*",
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "2.56.1",
+    "@t3-oss/env-nextjs": "^0.13.10",
+    "accept-language": "^3.0.20",
+    "better-auth": "^1.5.4",
+    "i18next": "^25.4.2",
+    "i18next-browser-languagedetector": "^8.2.0",
+    "i18next-resources-to-backend": "^1.2.1",
+    "next": "16.1.6",
+    "react": "19.2.3",
+    "react-cookie": "^7.2.0",
+    "react-dom": "19.2.3",
+    "react-i18next": "^15.7.3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@base/eslint-config": "workspace:*",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "i18next-parser": "^9.3.0",
+    "i18next-resources-for-ts": "^1.6.0",
+    "prettier-plugin-tailwindcss": "^0.7.2",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

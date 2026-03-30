@@ -1,0 +1,6 @@
+if [ -n "$SKIP_HOOKS" ]; then
+  echo "⏭️  Skipping pre-commit hooks (SKIP_HOOKS is set)"
+  exit 0
+fi
+
+pnpm lint-staged && pnpm run typecheck

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    paths:
+      - "apps/front/**"
+      - "apps/back/**"
+      - "packages/**"
+      - ".github/**"
+  push:
+    branches: [main]
+    paths:
+      - "apps/front/**"
+      - "apps/back/**"
+      - "packages/**"
+      - ".github/**"
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, Typecheck, Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Back lint
+        run: pnpm --filter back lint
+
+      - name: Back typecheck
+        run: pnpm --filter back typecheck
+
+      - name: Back tests
+        run: pnpm --filter back exec jest --passWithNoTests
+
+      - name: Front lint
+        run: pnpm --filter front lint
+
+      - name: Front tests
+        run: pnpm --filter front test

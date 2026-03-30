@@ -1,0 +1,61 @@
+{
+  "name": "base",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Base monorepo template (Next.js + NestJS + Supabase Postgres + Better Auth + RBAC)",
+  "main": "index.js",
+  "scripts": {
+    "prepare": "husky",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "commit:fast": "git commit --no-verify",
+    "dev:i18n": "pnpm --filter front i18n:build",
+    "dev:i18n:watch": "pnpm --filter front i18n:watch",
+    "supabase": "supabase",
+    "db:start": "pnpm supabase start",
+    "db:stop": "pnpm supabase stop",
+    "db:reset": "pnpm supabase db reset",
+    "db:pull": "pnpm supabase db pull --schema base",
+    "db:migrate": "pnpm --filter back migration:run",
+    "db:restart": "pnpm supabase stop && pnpm supabase start",
+    "auth:migrate": "pnpm --filter back auth:migrate",
+    "secrets:sync": "ts-node -r tsconfig-paths/register ./scripts/sync-secrets.ts",
+    "pre-ci": "pnpm typecheck --filter=front... --filter=back... && pnpm test --filter=front... --filter=back..."
+  },
+  "keywords": ["template", "monorepo", "nextjs", "nestjs", "supabase", "better-auth", "rbac"],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.21.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@base/typescript-config": "workspace:*",
+    "@commander-js/extra-typings": "^14.0.0",
+    "@google-cloud/secret-manager": "^6.1.0",
+    "@supabase/supabase-js": "^2.56.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.18.0",
+    "chokidar-cli": "^3.0.0",
+    "commander": "^14.0.0",
+    "dotenv": "^16.6.1",
+    "eslint": "^9.34.0",
+    "git-pull-run": "^1.6.2",
+    "husky": "^9.1.7",
+    "jest": "^30.1.1",
+    "lint-staged": "^16.1.5",
+    "prettier": "^3.4.2",
+    "supabase": "^2.19.0",
+    "ts-jest": "^29.4.1",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "axios": "^1.13.6",
+    "turbo": "^2.8.10"
+  }
+}
