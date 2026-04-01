@@ -18,6 +18,8 @@ type CacheEntry = {
   expiresAtMs: number;
 };
 
+const SYSTEM_ALL_PERMISSION_CODE = 'system.all';
+
 @Injectable()
 export class RbacSnapshotService {
   private readonly logger = new Logger(RbacSnapshotService.name);
@@ -91,6 +93,9 @@ export class RbacSnapshotService {
     permissionCode: string,
     requiredScope: PermissionScope = 'own',
   ): boolean {
+    if (payload.permissions[SYSTEM_ALL_PERMISSION_CODE]) {
+      return true;
+    }
     const grantedScope = payload.permissions[permissionCode];
     if (!grantedScope) return false;
     return hasEnoughScope(grantedScope, requiredScope);
